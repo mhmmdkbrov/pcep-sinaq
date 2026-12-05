@@ -1,0 +1,4 @@
+__pycache__/
+src/questions.json
+src/lessons.json
+src/PCEP*.html

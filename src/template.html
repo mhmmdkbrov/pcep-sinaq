@@ -1,0 +1,645 @@
+<title>PCEP Sınaq Mərkəzi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exam-serious
+   IDEA the real OpenEDG test console: timer bar, item counter, flag, review grid
+   PICTURE the question card itself, code drawn large like the exam screen
+   COLOUR Python's own blue leads, Python yellow marks flags and the pass line, deep ink ground at night
+   TYPE Space Grotesk display + Inter text + JetBrains Mono code
+   LAYOUT home: title and version cards left, history right; exam: sticky timer bar, one centred card, sticky nav bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1520);--ink:light-dark(#0f1b2a,#e8eef6);--mute:light-dark(#5b6b7d,#93a3b6);
+--line:light-dark(#dde4ec,#223246);--surf:light-dark(#f3f6fa,#132033);--surf2:light-dark(#e8eef6,#1a2a40);
+--blue:light-dark(#2f6aa3,#5b9bd5);--blueBg:light-dark(#3776ab,#3776ab);--onBlue:#ffffff;
+--yel:light-dark(#e0b000,#ffd43b);--yelBg:light-dark(#fff3c4,#3a3212);
+--ok:light-dark(#1f8a4c,#4cc584);--okBg:light-dark(#e3f5ea,#12301f);--bad:light-dark(#c4302b,#ff6b63);--badBg:light-dark(#fde7e6,#3a1716);
+--code:light-dark(#0f1b2a,#0a111b);--codeInk:#dbe6f3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,.opt:focus-visible,.vcard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.pri{background:var(--blueBg);border-color:var(--blueBg);color:var(--onBlue)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.warn{background:var(--yel);border-color:var(--yel);color:#1a1400}
+.btn[disabled]{opacity:.45;cursor:default}
+.mute{color:var(--mute)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* home */
+.hero{background:var(--blueBg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:36px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{margin:10px 0 0;max-width:560px;color:#e4eef8}
+.hero svg{position:absolute;right:-30px;top:-10px;height:120%;opacity:.16;pointer-events:none}
+.home{display:grid;gap:28px;padding-block:28px 56px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.lbl{font-weight:600;margin:0 0 10px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vcard{text-align:left;border:2px solid var(--line);background:var(--surf);border-radius:14px;padding:16px}
+.vcard[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blueBg) 12%,var(--surf))}
+.vcard b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:24px;display:block}
+.vcard span{display:block;font-size:14px;color:var(--mute)}
+.vcard em{font-style:normal;display:inline-block;margin-top:8px;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--yelBg)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--blueBg);border-color:var(--blueBg);color:#fff}
+.block{margin-top:22px}
+.startrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.startrow .btn{font-size:17px;padding:12px 22px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--surf)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:1px solid var(--line);position:relative;margin:8px 0 6px}
+.spark i{flex:1;max-width:26px;border-radius:4px 4px 0 0;background:var(--blue)}
+.spark i.f{background:var(--bad)}
+.spark .pl{position:absolute;left:0;right:0;border-top:2px dashed var(--yel)}
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.p{background:var(--okBg);color:var(--ok)}.tag.f{background:var(--badBg);color:var(--bad)}
+.weak{margin-top:16px}
+.weak .row{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:10px;border-radius:99px;background:var(--surf2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar i.lo{background:var(--bad)}
+.resume{border:2px solid var(--yel);background:var(--yelBg);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+/* exam */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--blueBg);color:#fff}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--blueBg);z-index:6}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.top .t1{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:17px;white-space:nowrap}
+.top .t2{font-size:14px;color:#dbe8f5;white-space:nowrap}
+.top .sp{flex:1}
+.timer{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:20px;background:rgba(0,0,0,.22);padding:4px 12px;border-radius:8px;white-space:nowrap}
+.timer.low{background:#c4302b;animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.timer.low{animation:none}}
+.prog{height:4px;background:rgba(255,255,255,.2)}.prog i{display:block;height:100%;background:var(--yel);transition:width .2s}
+.stage{max-width:860px;margin:0 auto;padding:22px max(5vw,16px,env(safe-area-inset-right,0px)) 120px max(5vw,16px,env(safe-area-inset-left,0px))}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qnum{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:28px}
+.sec{font-size:13px;color:var(--mute)}
+.flag{margin-left:auto;min-height:38px;padding:6px 12px;font-size:14px}
+.flag[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#1a1400}
+.qtext{font-size:18px;font-weight:500;margin:4px 0 14px}
+pre.code{background:var(--code);color:var(--codeInk);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;overflow-x:auto;margin:0 0 18px;border:1px solid var(--line)}
+.k{color:#ff9e64}.s{color:#9ece6a}.n{color:#e0af68}.c{color:#7f8ea3;font-style:italic}.b{color:#7dcfff}.g{background:#3776ab;color:#fff;border-radius:3px;padding:0 4px}
+.hint{font-size:14px;color:var(--mute);margin:-6px 0 10px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;text-align:left;border:2px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;min-height:52px}
+.opt:hover{border-color:var(--blue)}
+.opt .key{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.opt.multi .key{border-radius:6px}
+.opt[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blueBg) 13%,var(--surf))}
+.opt[aria-checked=true] .key{background:var(--blueBg);border-color:var(--blueBg);color:#fff}
+.opt .tx{padding-top:3px;overflow-wrap:anywhere}
+.opt .tx.mono{white-space:pre-wrap;font-size:15px}
+.opt.right{border-color:var(--ok);background:var(--okBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.gapin{font:600 18px "JetBrains Mono",monospace;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surf);color:var(--ink);width:min(100%,320px)}
+.gapin:focus{outline:none;border-color:var(--blue)}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border-left:5px solid var(--ok);background:var(--okBg)}
+.fb.no{border-color:var(--bad);background:var(--badBg)}
+.fb b{display:block;margin-bottom:4px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .in{max-width:860px;margin:0 auto;display:flex;gap:10px;padding:10px max(5vw,16px)}
+.nav .in .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
+.cell{height:44px;border-radius:9px;border:2px solid var(--line);background:var(--surf);font-weight:700;position:relative}
+.cell.a{background:color-mix(in srgb,var(--blueBg) 22%,var(--surf));border-color:var(--blue)}
+.cell.cur{outline:3px solid var(--ink);outline-offset:1px}
+.cell.fl::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid var(--bg)}
+.cell.r{background:var(--okBg);border-color:var(--ok)}.cell.w{background:var(--badBg);border-color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:12px 0 18px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid var(--line)}
+.ovl{position:fixed;inset:0;z-index:8;background:rgba(5,10,18,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(860px,100%);max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(5vw,16px) calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.ovl{align-items:center}.sheet{border-radius:18px}}
+/* results */
+.score{display:grid;gap:20px;align-items:center;padding-block:28px}
+@media(min-width:760px){.score{grid-template-columns:auto 1fr}}
+.dial{width:190px;height:190px;position:relative}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.dial .v b{font:700 46px "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.03em;line-height:1}
+.verdict{font:700 clamp(30px,4.5vw,44px) "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.verdict.p{color:var(--ok)}.verdict.f{color:var(--bad)}
+.figs{display:flex;flex-wrap:wrap;gap:22px;margin-top:10px}
+.figs div b{display:block;font:700 24px "Space Grotesk",Inter,system-ui,sans-serif}
+.figs div span{font-size:14px;color:var(--mute)}
+.rv{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.rv summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:var(--surf)}
+.rv summary::-webkit-details-marker{display:none}
+.rv .bd{padding:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok)}.dot.w{background:var(--bad)}.dot.u{background:var(--mute)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secs .row{display:grid;grid-template-columns:minmax(0,14em) 1fr 4.5em;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.secs .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.filters{margin:18px 0 6px}
+.foot{font-size:13px;color:var(--mute);margin-top:28px}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;gap:6px;margin-top:18px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px;width:max-content;max-width:100%;position:relative}
+.tabs button{border:0;background:transparent;color:#fff;padding:8px 18px;border-radius:9px;font-weight:600;min-height:40px}
+.tabs button[aria-pressed=true]{background:#fff;color:#1d4f7c}
+.today{border:2px solid var(--blue);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px;background:color-mix(in srgb,var(--blueBg) 8%,var(--bg))}
+.today b{display:block;font:700 20px "Space Grotesk",Inter,system-ui,sans-serif;margin:2px 0}
+.dprog{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;font-weight:600;margin-bottom:8px}
+.bh{font-size:22px;margin:26px 0 12px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.day{text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;display:grid;gap:3px}
+.day:hover{border-color:var(--blue)}
+.day .dn{font-size:13px;font-weight:600;color:var(--blue)}
+.day b{font-size:16px;line-height:1.3}
+.day .mute{font-size:13px}
+.day.now{border:2px solid var(--blue);background:color-mix(in srgb,var(--blueBg) 12%,var(--surf))}
+.day.ok .dn{color:var(--ok)}
+.lesson{font-size:17px;line-height:1.7}
+.lesson .lt{font-size:clamp(30px,4.5vw,44px);margin:8px 0 18px}
+.lesson h2{font-size:24px;margin:34px 0 10px}
+.lesson h3{font-size:19px;margin:24px 0 8px}
+.lesson p,.lesson li{max-width:72ch}
+.lesson ul,.lesson ol{padding-left:1.3em}
+.lesson li{margin:4px 0}
+.lesson :not(pre)>code{background:var(--surf2);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.lesson pre.code{margin:14px 0 18px}
+.lesson pre.code code{background:none;padding:0}
+.tscroll{overflow-x:auto;margin:14px 0}
+.lesson table{border-collapse:collapse;font-size:15px;min-width:100%}
+.lesson th,.lesson td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.lesson th{background:var(--surf);font-weight:600}
+.lesson strong{font-weight:600}
+.plan{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--surf);margin:0 0 26px}
+.plan p{margin:10px 0}
+.plan pre.code{margin:6px 0 0}
+.ans summary{cursor:pointer;font-weight:600;color:var(--blue);margin-top:10px;min-height:32px}
+.pmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pmeta b{display:block;font:700 18px "Space Grotesk",Inter,system-ui,sans-serif;white-space:nowrap}
+.pmeta span{font-size:13px;color:var(--mute)}
+.task{border-left:4px solid var(--yel);background:var(--yelBg);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task b{display:block;margin-bottom:2px}
+.lend{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+
+</style>
+
+<div id="app"></div>
+
+<script>
+{
+const QB = __QUESTIONS__;
+const LS = __LESSONS__;
+const PLAN = __PLAN__;
+const VERS = {
+  "02": {name:"PCEP-30-02", n:30, min:40, plan:{1:7,2:8,3:7,4:8}, note:"Sənin voucher-in"},
+  "03": {name:"PCEP-30-03", n:35, min:50, plan:{1:6,2:8,3:9,4:7,5:5}, note:"Yeni versiya"}
+};
+const SECN = {1:"Əsaslar və operatorlar",2:"Şərtlər və dövrlər",3:"Kolleksiyalar və string-lər",4:"Funksiyalar və xətalar",5:"Fayllar və modullar"};
+const PASS = 70;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("pcep."+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("pcep."+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem("pcep."+k); }catch(e){} }
+};
+const byId = {}; QB.forEach(q => byId[q.id] = q);
+const inVer = (q, v) => q.v === "both" || q.v === v;
+const qOf = it => { const q = byId[it.id]; return q.vars ? Object.assign({}, q, q.vars[it.vi || 0]) : q; };
+const DAY0 = new Date(2026, 11, 5);
+const WD = ["Bazar","Bazar ertəsi","Çərşənbə axşamı","Çərşənbə","Cümə axşamı","Cümə","Şənbə"];
+const dateOf = d => new Date(DAY0.getFullYear(), DAY0.getMonth(), DAY0.getDate() + d - 1);
+const dstr = d => { const x = dateOf(d); return String(x.getDate()).padStart(2,"0") + "." + String(x.getMonth()+1).padStart(2,"0"); };
+const wday = d => WD[dateOf(d).getDay()];
+const todayDay = () => { const n = new Date(); const d = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - DAY0) / 86400000) + 1; return d; };
+const dayQs = d => QB.filter(q => (q.d || []).includes(d)).map(q => q.id);
+
+/* tiny python highlighter */
+const KW = new Set("False None True and as break continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+const BI = new Set("print input int float str len range list tuple dict set type sorted sum open enumerate ord chr".split(" "));
+function hl(code){
+  const re = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?(?:e-?\d+)?\b|\b0[xob][0-9a-fA-F]+\b)|(\b[A-Za-z_]\w*\b)|(___)/gm;
+  let out = "", last = 0, m;
+  while((m = re.exec(code))){
+    out += esc(code.slice(last, m.index));
+    const t = esc(m[0]);
+    if(m[1]) out += `<span class="c">${t}</span>`;
+    else if(m[2]) out += `<span class="s">${t}</span>`;
+    else if(m[3]) out += `<span class="n">${t}</span>`;
+    else if(m[4]) out += KW.has(m[0]) ? `<span class="k">${t}</span>` : BI.has(m[0]) ? `<span class="b">${t}</span>` : t;
+    else out += `<span class="g">___</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const norm = s => String(s ?? "").trim().replace(/^["']|["']$/g, "").replace(/\(\)$/, "").trim();
+function isRight(q, a){
+  if(a == null || a === "" || (Array.isArray(a) && !a.length)) return false;
+  if(q.t === "single") return a === q.ans;
+  if(q.t === "multi") return JSON.stringify([...a].sort()) === JSON.stringify(q.ans);
+  return q.ans.some(x => norm(x) === norm(a));
+}
+const answered = a => !(a == null || a === "" || (Array.isArray(a) && !a.length));
+const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
+
+/* state */
+let ui = store.get("ui", {ver:"02", mode:"exam", secs:[], count:20});
+let S = store.get("cur", null);
+let last = store.get("last", null);
+let view = "home", overlay = null, confirmSubmit = false, tick = null, rvFilter = "wrong";
+
+function pick(ver, plan){
+  const seen = store.get("seen", {});
+  const ids = [];
+  for(const [s, n] of Object.entries(plan)){
+    const pool = QB.filter(q => inVer(q, ver) && q.s == s);
+    const ranked = pool.map(q => [ (seen[q.id]||0) + Math.random()*1.5, q.id ]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    ids.push(...ranked.slice(0, n));
+  }
+  return ids;
+}
+function start(mode, ids, day){
+  const v = VERS[ui.ver];
+  if(!ids){
+    if(mode === "exam") ids = pick(ui.ver, v.plan);
+    else {
+      const secs = ui.secs.length ? ui.secs : Object.keys(v.plan).map(Number);
+      const pool = shuffle(QB.filter(q => inVer(q, ui.ver) && secs.includes(q.s)).map(q => q.id));
+      ids = ui.count === 0 ? pool : pool.slice(0, ui.count);
+    }
+  }
+  if(mode !== "exam") ids = shuffle(ids);
+  if(day) ui.day = day;
+  S = { ver: day ? "02" : ui.ver, mode, day: day || null, cur: 0, ans: {}, flags: {}, checked: {}, startAt: Date.now(),
+        endAt: mode === "exam" ? Date.now() + v.min*60000 : null,
+        items: ids.map(id => { const q = byId[id]; const vi = q.vars ? Math.floor(Math.random() * q.vars.length) : 0; const qq = q.vars ? q.vars[vi] : q; return { id, vi, ord: qq.opts ? shuffle(qq.opts.map((_,i)=>i)) : null }; }) };
+  save(); view = "exam"; overlay = null; confirmSubmit = false; render();
+}
+function save(){ store.set("cur", S); store.set("ui", ui); }
+
+function submit(){
+  const v = VERS[S.ver];
+  const res = { ver: S.ver, mode: S.mode, day: S.day, date: Date.now(), secs: Math.round((Math.min(Date.now(), S.endAt || Date.now()) - S.startAt)/1000), items: [] };
+  const seen = store.get("seen", {});
+  S.items.forEach((it, i) => {
+    const q = qOf(it), a = S.ans[i];
+    res.items.push({ id: it.id, vi: it.vi, ord: it.ord, a, ok: isRight(q, a), fl: !!S.flags[i] });
+    seen[it.id] = (seen[it.id]||0) + 1;
+  });
+  res.correct = res.items.filter(x => x.ok).length;
+  res.n = res.items.length;
+  res.pct = Math.round(res.correct / res.n * 100);
+  const sec = {};
+  res.items.forEach(x => { const s = byId[x.id].s; sec[s] = sec[s] || [0,0]; sec[s][1]++; if(x.ok) sec[s][0]++; });
+  res.sec = sec;
+  store.set("seen", seen);
+  const hist = store.get("hist", []);
+  hist.push({ ver: res.ver, mode: res.mode, day: res.day, date: res.date, pct: res.pct, c: res.correct, n: res.n, secs: res.secs, sec });
+  store.set("hist", hist.slice(-60));
+  last = res; store.set("last", res);
+  S = null; store.del("cur");
+  clearInterval(tick); view = "result"; overlay = null; rvFilter = res.pct >= PASS && res.correct === res.n ? "all" : "wrong";
+  render(); scrollTo(0,0);
+}
+
+/* rendering */
+function render(){
+  clearInterval(tick);
+  const app = $("#app");
+  if(view === "exam" && S) app.innerHTML = examView();
+  else if(view === "result" && last) app.innerHTML = resultView();
+  else if(view === "lessons") app.innerHTML = lessonsView();
+  else if(view === "lesson" && LS[ui.day]) { app.innerHTML = lessonView(ui.day); app.querySelectorAll(".lesson pre code").forEach(c => { c.innerHTML = hl(c.textContent.replace(/\n$/, "")); c.parentNode.className = "code"; }); app.querySelectorAll(".lesson table").forEach(tb => { const w = document.createElement("div"); w.className = "tscroll"; tb.parentNode.insertBefore(w, tb); w.appendChild(tb); }); }
+  else { view = "home"; app.innerHTML = homeView(); }
+  if(view === "exam" && S && S.mode === "exam"){ updTimer(); tick = setInterval(updTimer, 1000); }
+  const gi = $("#gapin"); if(gi && !overlay) gi.focus({preventScroll:true});
+}
+
+const pythonMark = `<svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M99 10c-46 0-43 20-43 20v21h44v6H38S10 54 10 100s25 44 25 44h15v-21s-1-25 24-25h42s24 0 24-23V33s4-23-41-23zm-24 13a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path fill="#ffd43b" d="M101 190c46 0 43-20 43-20v-21h-44v-6h62s28 3 28-43-25-44-25-44h-15v21s1 25-24 25H84s-24 0-24 23v42s-4 23 41 23zm24-13a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>`;
+
+function homeView(){
+  const v = VERS[ui.ver];
+  const hist = store.get("hist", []).filter(h => h.ver === ui.ver);
+  const exams = hist.filter(h => h.mode === "exam");
+  const recent = exams.slice(-14);
+  const secAgg = {};
+  hist.slice(-20).forEach(h => Object.entries(h.sec).forEach(([s,[c,n]]) => { secAgg[s] = secAgg[s] || [0,0]; secAgg[s][0]+=c; secAgg[s][1]+=n; }));
+  const pools = Object.keys(v.plan).map(s => [s, QB.filter(q => inVer(q, ui.ver) && q.s == s).length]);
+  const total = pools.reduce((a,[,n])=>a+n,0);
+  const best = exams.length ? Math.max(...exams.map(h=>h.pct)) : null;
+  const avg = recent.length ? Math.round(recent.reduce((a,h)=>a+h.pct,0)/recent.length) : null;
+  return `
+  <header class="hero"><div class="wrap">${pythonMark}
+    <h1>PCEP Sınaq Mərkəzi</h1>
+    <p>Real imtahan şəraiti: vaxt, sual sayı, bölmə payları və 70% keçid həddi rəsmi sillabusa uyğundur.</p>
+    ${tabs("home")}
+  </div></header>
+  <main class="wrap home">
+    <section>
+      ${todayCard()}
+      ${S ? `<div class="resume"><div><b>Yarımçıq ${S.mode==="exam"?"imtahan":"məşq"}</b><div class="mute" style="font-size:14px">${VERS[S.ver].name} · ${Object.values(S.ans).filter(answered).length}/${S.items.length} cavablanıb${S.endAt?` · ${fmt((S.endAt-Date.now())/1000)} qalıb`:""}</div></div><div class="seg"><button class="btn pri" data-act="resume">Davam et</button><button class="btn" data-act="discard">Ləğv et</button></div></div>` : ""}
+      <p class="lbl">İmtahan versiyası</p>
+      <div class="vgrid">${Object.entries(VERS).map(([k,x]) => `
+        <button class="vcard" data-ver="${k}" aria-pressed="${ui.ver===k}">
+          <b>${x.name}</b><span>${x.n} sual · ${x.min} dəqiqə · ${Object.keys(x.plan).length} bölmə</span><em>${x.note}</em>
+        </button>`).join("")}
+      </div>
+      <div class="block"><p class="lbl">Rejim</p>
+        <div class="seg">
+          <button data-mode="exam" aria-pressed="${ui.mode==="exam"}">İmtahan simulyasiyası</button>
+          <button data-mode="practice" aria-pressed="${ui.mode==="practice"}">Məşq (dərhal yoxlama)</button>
+        </div>
+        <p class="mute" style="font-size:15px;margin:10px 0 0">${ui.mode==="exam"
+          ? `${v.n} sual, ${v.min} dəqiqəlik geri sayım. Suallar arasında gəzə, işarələyə və sonda nəzərdən keçirə bilərsən. Nəticə və izahlar yalnız təhvil verəndən sonra.`
+          : `Taymer yoxdur. Hər sualdan sonra düzgün cavab və izah dərhal görünür.`}</p>
+      </div>
+      ${ui.mode==="practice" ? `
+      <div class="block"><p class="lbl">Bölmələr <span class="mute" style="font-weight:400">(heç biri seçilməsə hamısı)</span></p>
+        <div class="seg">${pools.map(([s,n]) => `<button data-sec="${s}" aria-pressed="${ui.secs.includes(+s)}">${SECN[s]} · ${n}</button>`).join("")}</div>
+      </div>
+      <div class="block"><p class="lbl">Sual sayı</p>
+        <div class="seg">${[10,20,30,0].map(c => `<button data-count="${c}" aria-pressed="${ui.count===c}">${c||"Hamısı"}</button>`).join("")}</div>
+      </div>` : ""}
+      <div class="startrow">
+        <button class="btn pri" data-act="start">${ui.mode==="exam" ? "İmtahana başla" : "Məşqə başla"}</button>
+        ${last ? `<button class="btn" data-act="last">Son nəticəyə bax</button>` : ""}
+      </div>
+    </section>
+    <aside class="panel">
+      <h2 style="font-size:24px">${v.name}: gedişatın</h2>
+      ${exams.length ? `
+        <div class="figs"><div><b>${exams.length}</b><span>imtahan</span></div><div><b>${avg}%</b><span>son ${recent.length}-in ortası</span></div><div><b>${best}%</b><span>ən yaxşı</span></div></div>
+        <div class="spark" aria-label="Son imtahan nəticələri">${recent.map(h => `<i class="${h.pct<PASS?"f":""}" style="height:${Math.max(4,h.pct)}%" title="${h.pct}%"></i>`).join("")}<span class="pl" style="bottom:${PASS}%"></span></div>
+        <div class="mute" style="font-size:13px">Sarı xətt: 70% keçid həddi</div>`
+      : `<p class="mute" style="margin:10px 0 0">Hələ imtahan yoxdur. İlk sınaqdan sonra burada nəticələrin, ortalaman və zəif bölmələrin görünəcək.</p>`}
+      ${Object.keys(secAgg).length ? `<div class="weak"><p class="lbl" style="margin-bottom:4px">Bölmələr üzrə dəqiqlik</p>${Object.entries(secAgg).map(([s,[c,n]]) => { const p = Math.round(c/n*100); return `<div class="row"><span class="ell">${SECN[s]}</span><div class="bar"><i class="${p<PASS?"lo":""}" style="width:${p}%"></i></div><span>${p}%</span></div>`; }).join("")}</div>` : ""}
+      ${hist.length ? `<ul class="hist">${hist.slice(-6).reverse().map(h => `<li><span class="tag ${h.pct>=PASS?"p":"f"}">${h.pct}%</span><span>${h.mode==="exam"?"İmtahan":"Məşq"} · ${h.c}/${h.n}</span><span class="mute" style="font-size:13px">${new Date(h.date).toLocaleDateString("az",{day:"numeric",month:"short"})}</span></li>`).join("")}</ul>` : ""}
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Bazada bu versiya üçün ${total} sual var. Az görünən suallar növbəti imtahanda daha çox çıxır.</p>
+    </aside>
+  </main>`;
+}
+
+function qBody(i, opts){
+  const it = S.items[i], q = qOf(it), a = S.ans[i];
+  const done = S.mode === "practice" && S.checked[i];
+  let body = `<div class="qtext">${esc(q.text)}</div>${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ""}`;
+  if(q.t === "gap"){
+    const ok = done && isRight(q, a);
+    body += `<input id="gapin" class="gapin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="___ yerinə yaz" value="${esc(a||"")}" ${done?"disabled":""} style="${done?`border-color:var(--${ok?"ok":"bad"})`:""}">`;
+  } else {
+    if(q.t === "multi") body += `<p class="hint">${q.ans.length} cavab seç</p>`;
+    body += `<div class="opts" role="${q.t==="multi"?"group":"radiogroup"}">${it.ord.map((oi, k) => {
+      const sel = q.t === "multi" ? (a||[]).includes(oi) : a === oi;
+      const corr = q.t === "multi" ? q.ans.includes(oi) : q.ans === oi;
+      const cls = done ? (corr ? "right" : sel ? "wrong" : "") : "";
+      return `<button class="opt ${q.t==="multi"?"multi":""} ${cls}" role="${q.t==="multi"?"checkbox":"radio"}" aria-checked="${sel}" data-opt="${oi}" ${done?"disabled":""}><span class="key">${"ABCDEF"[k]}</span><span class="tx ${q.mono?"mono":""}">${esc(q.opts[oi])}</span></button>`;
+    }).join("")}</div>`;
+  }
+  if(done){
+    const ok = isRight(q, a);
+    const right = q.t === "gap" ? q.ans[0] : q.t === "multi" ? q.ans.map(x => q.opts[x]).join(" · ") : q.opts[q.ans];
+    body += `<div class="fb ${ok?"":"no"}"><b>${ok?"Düzdür.":"Səhvdir. Düzgün cavab: "+esc(right)}</b>${esc(q.exp)}</div>`;
+  }
+  return body;
+}
+
+function examView(){
+  const v = VERS[S.ver], i = S.cur, q = byId[S.items[i].id], n = S.items.length;
+  const nAns = S.items.filter((_,k)=>answered(S.ans[k])).length;
+  const isLast = i === n - 1;
+  const practice = S.mode === "practice";
+  const checked = practice && S.checked[i];
+  return `
+  <div class="top"><div class="wrap">
+    <button class="btn" data-act="home" style="background:transparent;border-color:rgba(255,255,255,.35);color:#fff;min-height:38px;padding:6px 10px" aria-label="Ana səhifə">✕</button>
+    <span class="t1">${S.day ? "Gün " + S.day : v.name}</span><span class="t2">${S.day ? "Kviz" : practice?"Məşq":"İmtahan"} · ${nAns}/${n}</span>
+    <span class="sp"></span>
+    ${practice ? `<span class="timer">${Object.values(S.checked).length}/${n}</span>` : `<span class="timer" id="timer">--:--</span>`}
+  </div><div class="prog"><i style="width:${(i+1)/n*100}%"></i></div></div>
+  <main class="stage">
+    <div class="qhead"><span class="qnum">Sual ${i+1} <span class="mute" style="font-weight:500;font-size:18px">/ ${n}</span></span>
+      <span class="sec">${SECN[q.s]}</span>
+      <button class="btn flag" data-act="flag" aria-pressed="${!!S.flags[i]}">${S.flags[i]?"İşarələnib":"İşarələ"}</button></div>
+    ${qBody(i)}
+  </main>
+  <nav class="nav"><div class="in">
+    <button class="btn" data-act="prev" ${i===0?"disabled":""} aria-label="Əvvəlki">←</button>
+    <button class="btn" data-act="grid">Bütün suallar</button>
+    <span class="sp"></span>
+    ${practice && !checked ? `<button class="btn pri" data-act="check" ${answered(S.ans[i])?"":"disabled"}>Yoxla</button>`
+      : isLast ? `<button class="btn ${practice?"pri":"warn"}" data-act="review">${practice?"Bitir":"Nəzərdən keçir"}</button>`
+      : `<button class="btn pri" data-act="next">Növbəti →</button>`}
+  </div></nav>
+  ${overlay ? `<div class="ovl" data-act="close"><div class="sheet" data-stop>${overlay==="grid"?gridSheet():reviewSheet()}</div></div>` : ""}`;
+}
+function cells(click){
+  return `<div class="grid">${S.items.map((it,k) => {
+    let c = answered(S.ans[k]) ? "a" : "";
+    if(S.mode==="practice" && S.checked[k]) c = isRight(qOf(it), S.ans[k]) ? "r" : "w";
+    return `<button class="cell ${c} ${S.flags[k]?"fl":""} ${k===S.cur?"cur":""}" data-go="${k}">${k+1}</button>`;
+  }).join("")}</div>`;
+}
+function gridSheet(){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="font-size:24px">Bütün suallar</h3><button class="btn" data-act="close">Bağla</button></div>
+  <div class="legend"><span><i style="background:color-mix(in srgb,var(--blueBg) 22%,var(--surf));border-color:var(--blue)"></i>Cavablanıb</span><span><i></i>Boş</span><span><i style="background:var(--yel);border-color:var(--yel);border-radius:50%"></i>İşarələnib</span></div>
+  ${cells()}
+  <div class="startrow"><button class="btn warn" data-act="review">${S.mode==="exam"?"Nəzərdən keçir və təhvil ver":"Məşqi bitir"}</button></div>`;
+}
+function reviewSheet(){
+  const n = S.items.length;
+  const empty = S.items.map((_,k)=>k).filter(k=>!answered(S.ans[k]));
+  const flagged = S.items.map((_,k)=>k).filter(k=>S.flags[k]);
+  return `<h3 style="font-size:26px">${S.mode==="exam"?"Təhvil verməyə hazırsan?":"Məşqi bitirək?"}</h3>
+  <div class="figs"><div><b>${n-empty.length}/${n}</b><span>cavablanıb</span></div><div><b>${empty.length}</b><span>boş</span></div><div><b>${flagged.length}</b><span>işarələnib</span></div>${S.endAt?`<div><b id="timer2">${fmt((S.endAt-Date.now())/1000)}</b><span>qalan vaxt</span></div>`:""}</div>
+  ${empty.length ? `<p style="margin:16px 0 6px">Boş suallar: ${empty.map(k=>`<button class="btn" style="min-height:36px;padding:4px 10px;margin:2px" data-go="${k}">${k+1}</button>`).join("")}</p>` : ""}
+  ${flagged.length ? `<p style="margin:10px 0 6px">İşarələnənlər: ${flagged.map(k=>`<button class="btn" style="min-height:36px;padding:4px 10px;margin:2px" data-go="${k}">${k+1}</button>`).join("")}</p>` : ""}
+  <p class="mute" style="font-size:14px">Boş sual səhv sayılır. Real imtahanda da təhvildən sonra geri qayıtmaq olmur.</p>
+  <div class="startrow confirm">
+    ${confirmSubmit ? `<button class="btn warn" data-act="submit">Bəli, təhvil ver</button><button class="btn" data-act="close">Geri qayıt</button>`
+      : `<button class="btn pri" data-act="ask">Təhvil ver</button><button class="btn" data-act="close">Suallara qayıt</button>`}
+  </div>`;
+}
+function updTimer(){
+  if(!S || !S.endAt) return;
+  const left = (S.endAt - Date.now())/1000;
+  const t = $("#timer"); if(t){ t.textContent = fmt(left); t.classList.toggle("low", left < 300); }
+  const t2 = $("#timer2"); if(t2) t2.textContent = fmt(left);
+  if(left <= 0) submit();
+}
+
+function resultView(){
+  const r = last, v = VERS[r.ver], pass = r.pct >= PASS;
+  const C = 2*Math.PI*80;
+  const list = r.items.map((x,i)=>[x,i]).filter(([x]) => rvFilter==="all" || (rvFilter==="wrong" ? !x.ok : x.fl));
+  return `
+  <header class="hero" style="padding-bottom:20px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <h1 style="font-size:clamp(28px,4vw,40px)">${r.day ? `Gün ${r.day} · kviz nəticəsi` : `${v.name} · ${r.mode==="exam"?"İmtahan nəticəsi":"Məşq nəticəsi"}`}</h1>
+    <button class="btn" data-act="home" style="background:transparent;border-color:rgba(255,255,255,.45);color:#fff">Ana səhifə</button>
+  </div></header>
+  <main class="wrap" style="padding-bottom:56px">
+    <section class="score">
+      <div class="dial"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" fill="none" stroke="var(--surf2)" stroke-width="16"/>
+        <circle cx="90" cy="90" r="80" fill="none" stroke="var(--${pass?"ok":"bad"})" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*r.pct/100} ${C}"/>
+        <circle cx="90" cy="90" r="80" fill="none" stroke="var(--yel)" stroke-width="16" stroke-dasharray="3 ${C}" stroke-dashoffset="${-C*PASS/100+1.5}"/></svg>
+        <div class="v"><div><b>${r.pct}%</b><div class="mute" style="font-size:14px">keçid 70%</div></div></div></div>
+      <div>
+        <div class="verdict ${pass?"p":"f"}">${pass?"Keçdin":"Keçmədin"}</div>
+        <p style="margin:6px 0 0;max-width:560px">${pass ? (r.pct>=85?"Hazırsan. Real imtahandan əvvəl bir-iki sınaqda bu səviyyəni saxla.":"Keçid həddindəsən. 80%+ sabit olana qədər zəif bölmələri işlə.") : `Keçid üçün ${Math.ceil(r.n*PASS/100) - r.correct} düz cavab çatmadı. Aşağıda səhvlərin izahı var.`}</p>
+        <div class="figs"><div><b>${r.correct}/${r.n}</b><span>düz cavab</span></div><div><b>${fmt(r.secs)}</b><span>sərf olunan vaxt</span></div><div><b>${r.items.filter(x=>!answered(x.a)).length}</b><span>boş buraxılıb</span></div></div>
+      </div>
+    </section>
+    <section class="panel secs">
+      <h2 style="font-size:22px;margin-bottom:6px">Bölmələr üzrə</h2>
+      ${Object.entries(r.sec).map(([s,[c,n]]) => { const p = Math.round(c/n*100); return `<div class="row"><span class="ell">${SECN[s]}</span><div class="bar"><i class="${p<PASS?"lo":""}" style="width:${p}%"></i></div><span>${c}/${n}</span></div>`; }).join("")}
+    </section>
+    <div class="startrow">
+      ${r.day ? `<button class="btn pri" data-day="${r.day}">Dərsə qayıt</button><button class="btn" data-quiz="${r.day}">Kvizi təkrarla</button>` : `<button class="btn pri" data-act="again">Yeni ${r.mode==="exam"?"imtahan":"məşq"}</button>`}
+      ${r.items.some(x=>!x.ok) ? `<button class="btn" data-act="retry">Səhvləri məşq et (${r.items.filter(x=>!x.ok).length})</button>` : ""}
+    </div>
+    <h2 style="font-size:24px;margin-top:34px">Sualların təhlili</h2>
+    <div class="seg filters">${[["wrong","Səhvlər"],["flag","İşarələnənlər"],["all","Hamısı"]].map(([k,l]) => `<button data-rf="${k}" aria-pressed="${rvFilter===k}">${l}</button>`).join("")}</div>
+    ${list.length ? list.map(([x,i]) => rvItem(x,i)).join("") : `<p class="mute">Bu filtrdə sual yoxdur.</p>`}
+    <p class="foot">Bal sadələşdirilib: hər sual bərabər çəkidədir. Real imtahanda suallar fərqli bal daşıyır (4–40), amma keçid həddi eyni 70%-dir.</p>
+  </main>`;
+}
+function rvItem(x, i){
+  const q = qOf(x);
+  const show = a => !answered(a) ? "— boş —" : q.t==="gap" ? a : q.t==="multi" ? a.map(k=>q.opts[k]).join(" · ") : q.opts[a];
+  const right = q.t==="gap" ? q.ans[0] : q.t==="multi" ? q.ans.map(k=>q.opts[k]).join(" · ") : q.opts[q.ans];
+  return `<details class="rv" ${!x.ok && rvFilter!=="all" ? "" : ""}><summary><span class="dot ${x.ok?"":answered(x.a)?"w":"u"}"></span><span class="ell">${i+1}. ${q.code ? `<code>${esc(q.code.split("\n")[0])}${q.code.includes("\n")?" …":""}</code>` : esc(q.text)}</span><span class="mute" style="font-size:13px;white-space:nowrap">${SECN[q.s].split(" ")[0]}${x.fl?" · ⚑":""}</span></summary>
+    <div class="bd">${q.code?`<pre class="code">${hl(q.code)}</pre>`:""}
+      <p style="margin:0 0 6px"><span class="mute">Sənin cavabın:</span> <span class="${q.mono||q.t==="gap"?"mono":""}" style="white-space:pre-wrap;color:var(--${x.ok?"ok":"bad"});font-weight:600">${esc(show(x.a))}</span></p>
+      ${x.ok?"":`<p style="margin:0 0 6px"><span class="mute">Düzgün cavab:</span> <span class="${q.mono||q.t==="gap"?"mono":""}" style="white-space:pre-wrap;color:var(--ok);font-weight:600">${esc(right)}</span></p>`}
+      <p style="margin:8px 0 0">${esc(q.exp)}</p></div></details>`;
+}
+
+
+function tabs(cur){
+  return `<div class="tabs"><button data-tab="home" aria-pressed="${cur==="home"}">Sınaq</button><button data-tab="lessons" aria-pressed="${cur==="lessons"}">Dərslər</button></div>`;
+}
+function todayCard(){
+  const td = todayDay();
+  const d = Math.min(Math.max(td, 1), 31);
+  if(!LS[d]) return "";
+  const p = PLAN[d-1], done = store.get("done2", {})[d];
+  const lbl = td < 1 ? "Plan 5 dekabrda başlayır" : td > 31 ? "Plan bitib — son dərs" : "Bu günün dərsi";
+  return `<div class="today"><div><span class="mute" style="font-size:14px">${lbl} · ${dstr(d)}, ${wday(d)} · 17:00–19:00</span><b>Gün ${d}: ${esc(LS[d].title)}</b><span class="mute" style="font-size:14px">${p.diff}${done?" · bitirilib":""} · kviz ${dayQs(d).length} sual</span></div><div class="seg"><button class="btn pri" data-day="${d}">Dərsi aç</button>${d<31?`<button class="btn" data-quiz="${d}">Kviz</button>`:""}</div></div>`;
+}
+function lessonsView(){
+  const td = todayDay(), dn = store.get("done2", {});
+  const nDone = Object.values(dn).filter(Boolean).length;
+  const blocks = [[1,10,"Blok 1 · Python əsasları"],[11,16,"Blok 2 · Şərtlər və dövrlər"],[17,24,"Blok 3 · Kolleksiyalar"],[25,30,"Blok 4 · Funksiyalar və xətalar"],[31,31,"Final"]];
+  return `<header class="hero"><div class="wrap">${pythonMark}
+    <h1>31 günlük dərslər</h1>
+    <p>Sənin Google Calendar planın, 5 dekabrdan yenidən başlayır: hər gün 17:00–19:00, bir mövzu, ətraflı izah, Calendar-dakı tapşırıq və günün kvizi. Son gün 4 yanvar.</p>
+    ${tabs("lessons")}
+  </div></header>
+  <main class="wrap" style="padding-block:24px 56px">
+    <div class="dprog"><div class="bar" style="height:12px"><i style="width:${nDone/31*100}%"></i></div><span>${nDone}/31 gün bitirilib</span></div>
+    ${blocks.map(([a,b,name]) => `<h2 class="bh">${name}</h2><div class="days">${PLAN.slice(a-1,b).map((p,k) => { const d = a+k; return `<button class="day ${d===td?"now":""} ${dn[d]?"ok":""}" data-day="${d}"><span class="dn">Gün ${d}${dn[d]?" ✓":""}</span><b>${esc(LS[d].title)}</b><span class="mute">${dstr(d)} · ${p.diff}${d===td?" · bu gün":""}</span></button>`; }).join("")}</div>`).join("")}
+  </main>`;
+}
+function lessonView(d){
+  const L = LS[d], p = PLAN[d-1], done = store.get("done2", {})[d], nq = dayQs(d).length;
+  const acts = d === 31
+    ? `<button class="btn pri" data-act="exam02">PCEP-30-02 imtahanına başla</button>`
+    : `<button class="btn pri" data-quiz="${d}">Günün kvizi · ${nq} sual</button>`;
+  return `<div class="top"><div class="wrap">
+    <button class="btn" data-tab="lessons" style="background:transparent;border-color:rgba(255,255,255,.35);color:#fff;min-height:38px;padding:6px 10px" aria-label="Dərslər">←</button>
+    <span class="t1">Gün ${d}</span><span class="t2">${dstr(d)} · ${p.diff}</span><span class="sp"></span>
+    <button class="btn" data-act="done" style="min-height:38px;padding:6px 12px;font-size:14px;white-space:nowrap;${done?"background:var(--yel);border-color:var(--yel);color:#1a1400":"background:transparent;border-color:rgba(255,255,255,.45);color:#fff"}">${done?"Bitdi ✓":"Bitirdim"}</button>
+  </div></div>
+  <main class="stage lesson">
+    <h1 class="lt">${esc(L.title)}</h1>
+    <section class="plan">
+      <div class="pmeta"><div><b>${dstr(d)}</b><span>${wday(d)}</span></div><div><b>17:00–19:00</b><span>Calendar vaxtı</span></div><div><b>${esc(p.est || "2 saat")}</b><span>təxmini</span></div><div><b>${esc(p.diff)}</b><span>${esc(p.block)}</span></div></div>
+      ${p.learn ? `<p><span class="mute">Nə öyrənirsən:</span> ${esc(p.learn)}</p>` : ""}
+      ${p.task ? `<div class="task"><b>Bu günün tapşırığı</b>${esc(p.task)}</div>` : ""}
+      ${p.tip ? `<p><span class="mute">Məsləhət / tələ:</span> ${esc(p.tip)}</p>` : ""}
+      ${p.code ? `<p class="mute" style="margin-bottom:6px">Nümunə kod — nəticəni əvvəlcə təxmin et:</p><pre class="code">${hl(p.code)}</pre><details class="ans"><summary>Nəticəni göstər</summary><pre class="code" style="margin-top:8px">${esc(p.out || "")}</pre></details>` : ""}
+    </section>
+    ${L.html}
+    <div class="lend">${acts}<button class="btn" data-act="done">${done?"Bitirilib ✓":"Bitdi kimi işarələ"}</button></div>
+    <div class="startrow" style="justify-content:space-between">
+      ${d>1?`<button class="btn" data-day="${d-1}">← Gün ${d-1}</button>`:"<span></span>"}
+      ${d<31?`<button class="btn" data-day="${d+1}">Gün ${d+1} →</button>`:""}
+    </div>
+  </main>`;
+}
+
+/* events */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-ver],[data-mode],[data-sec],[data-count],[data-opt],[data-go],[data-rf],[data-day],[data-quiz],[data-tab]");
+  if(!t){ return; }
+  if(t.dataset.act === "close" && e.target.closest("[data-stop]") && !e.target.closest("button")) return;
+  const d = t.dataset;
+  if(d.tab){ view = d.tab; save(); render(); return scrollTo(0,0); }
+  if(d.day){ ui.day = +d.day; view = "lesson"; save(); render(); return scrollTo(0,0); }
+  if(d.quiz){ return start("practice", dayQs(+d.quiz), +d.quiz); }
+  if(d.ver){ ui.ver = d.ver; ui.secs = []; save(); return render(); }
+  if(d.mode){ ui.mode = d.mode; save(); return render(); }
+  if(d.sec){ const s = +d.sec; ui.secs = ui.secs.includes(s) ? ui.secs.filter(x=>x!==s) : [...ui.secs, s]; save(); return render(); }
+  if(d.count != null){ ui.count = +d.count; save(); return render(); }
+  if(d.rf){ rvFilter = d.rf; return render(); }
+  if(d.go != null){ S.cur = +d.go; overlay = null; confirmSubmit = false; save(); render(); return scrollTo(0,0); }
+  if(d.opt != null && S){
+    const i = S.cur, q = qOf(S.items[i]), oi = +d.opt;
+    if(S.mode==="practice" && S.checked[i]) return;
+    if(q.t === "single") S.ans[i] = oi;
+    else { let a = S.ans[i] || []; a = a.includes(oi) ? a.filter(x=>x!==oi) : a.length < q.ans.length ? [...a, oi] : a; S.ans[i] = a; }
+    save(); return render();
+  }
+  switch(d.act){
+    case "start": return start(ui.mode);
+    case "resume": view = "exam"; return render();
+    case "discard": S = null; store.del("cur"); return render();
+    case "last": view = "result"; return render();
+    case "home": view = (S && S.day) || (last && last.day && view === "result") ? "lesson" : "home"; overlay = null; return render();
+    case "prev": if(S.cur>0){ S.cur--; save(); render(); scrollTo(0,0); } return;
+    case "next": if(S.cur<S.items.length-1){ S.cur++; save(); render(); scrollTo(0,0); } return;
+    case "flag": S.flags[S.cur] = !S.flags[S.cur]; save(); return render();
+    case "grid": overlay = "grid"; return render();
+    case "review": overlay = "review"; confirmSubmit = false; return render();
+    case "ask": confirmSubmit = true; return render();
+    case "close": overlay = null; confirmSubmit = false; return render();
+    case "submit": return submit();
+    case "done": { const dn = store.get("done2", {}); dn[ui.day] = !dn[ui.day]; store.set("done2", dn); return render(); }
+    case "exam02": ui.ver = "02"; ui.mode = "exam"; return start("exam");
+    case "check": S.checked[S.cur] = true; save(); return render();
+    case "again": ui.ver = last.ver; ui.mode = last.mode; return start(last.mode);
+    case "retry": ui.ver = last.ver; return start("practice", last.items.filter(x=>!x.ok).map(x=>x.id));
+  }
+});
+document.addEventListener("input", e => {
+  if(e.target.id === "gapin" && S){
+    S.ans[S.cur] = e.target.value; save();
+    const ck = document.querySelector('[data-act="check"]'); if(ck) ck.disabled = !answered(e.target.value);
+    const t2 = document.querySelector(".t2"); if(t2) t2.textContent = `${S.mode==="practice"?"Məşq":"İmtahan"} · ${S.items.filter((_,k)=>answered(S.ans[k])).length}/${S.items.length}`;
+  }
+});
+document.addEventListener("keydown", e => {
+  if(view !== "exam" || !S) return;
+  if(e.key === "Escape" && overlay){ overlay = null; confirmSubmit = false; return render(); }
+  if(overlay) return;
+  if(e.target.id === "gapin"){
+    if(e.key === "Enter"){ const b = document.querySelector('[data-act="check"]:not([disabled]),[data-act="next"],[data-act="review"]'); if(b) b.click(); }
+    return;
+  }
+  const k = e.key.toLowerCase();
+  const idx = "abcdef".indexOf(k) >= 0 ? "abcdef".indexOf(k) : "123456".indexOf(k);
+  const opts = document.querySelectorAll(".opt");
+  if(idx >= 0 && opts[idx]) opts[idx].click();
+  else if(e.key === "ArrowRight") document.querySelector('[data-act="next"]')?.click();
+  else if(e.key === "ArrowLeft") document.querySelector('[data-act="prev"]')?.click();
+  else if(k === "f") document.querySelector('[data-act="flag"]')?.click();
+  else if(e.key === "Enter") document.querySelector('[data-act="check"]:not([disabled]),[data-act="next"]')?.click();
+});
+
+if(S && S.endAt && Date.now() >= S.endAt) submit(); else render();
+}
+</script>
