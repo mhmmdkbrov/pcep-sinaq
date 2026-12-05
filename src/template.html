@@ -87,7 +87,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sec{font-size:13px;color:var(--mute)}
 .flag{margin-left:auto;min-height:38px;padding:6px 12px;font-size:14px}
 .flag[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#1a1400}
-.qtext{font-size:18px;font-weight:500;margin:4px 0 14px}
+.qtext{font-size:18px;font-weight:500;margin:4px 0 4px}
+.qaz{font-size:15px;color:var(--mute);margin:0 0 14px}
+.oaz{color:var(--mute);font-family:Inter,system-ui,sans-serif;font-size:.9em}
 pre.code{background:var(--code);color:var(--codeInk);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;overflow-x:auto;margin:0 0 18px;border:1px solid var(--line)}
 .k{color:#ff9e64}.s{color:#9ece6a}.n{color:#e0af68}.c{color:#7f8ea3;font-style:italic}.b{color:#7dcfff}.g{background:#3776ab;color:#fff;border-radius:3px;padding:0 4px}
 .hint{font-size:14px;color:var(--mute);margin:-6px 0 10px}
@@ -194,6 +196,10 @@ pre.code{background:var(--code);color:var(--codeInk);border-radius:12px;padding:
 const QB = __QUESTIONS__;
 const LS = __LESSONS__;
 const PLAN = __PLAN__;
+const TRT = __TRT__;
+const TRO = __TRO__;
+const azT = s => TRT[s] ? `<div class="qaz">(${esc(TRT[s])})</div>` : "";
+const azO = s => TRO[s] ? ` <span class="oaz">(${esc(TRO[s])})</span>` : "";
 const VERS = {
   "02": {name:"PCEP-30-02", n:30, min:40, plan:{1:7,2:8,3:7,4:8}, note:"Sənin voucher-in"},
   "03": {name:"PCEP-30-03", n:35, min:50, plan:{1:6,2:8,3:9,4:7,5:5}, note:"Yeni versiya"}
@@ -387,7 +393,7 @@ function homeView(){
 function qBody(i, opts){
   const it = S.items[i], q = qOf(it), a = S.ans[i];
   const done = S.mode === "practice" && S.checked[i];
-  let body = `<div class="qtext">${esc(q.text)}</div>${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ""}`;
+  let body = `<div class="qtext">${esc(q.text)}</div>${azT(q.text)}${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ""}`;
   if(q.t === "gap"){
     const ok = done && isRight(q, a);
     body += `<input id="gapin" class="gapin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="___ yerinə yaz" value="${esc(a||"")}" ${done?"disabled":""} style="${done?`border-color:var(--${ok?"ok":"bad"})`:""}">`;
@@ -397,7 +403,7 @@ function qBody(i, opts){
       const sel = q.t === "multi" ? (a||[]).includes(oi) : a === oi;
       const corr = q.t === "multi" ? q.ans.includes(oi) : q.ans === oi;
       const cls = done ? (corr ? "right" : sel ? "wrong" : "") : "";
-      return `<button class="opt ${q.t==="multi"?"multi":""} ${cls}" role="${q.t==="multi"?"checkbox":"radio"}" aria-checked="${sel}" data-opt="${oi}" ${done?"disabled":""}><span class="key">${"ABCDEF"[k]}</span><span class="tx ${q.mono?"mono":""}">${esc(q.opts[oi])}</span></button>`;
+      return `<button class="opt ${q.t==="multi"?"multi":""} ${cls}" role="${q.t==="multi"?"checkbox":"radio"}" aria-checked="${sel}" data-opt="${oi}" ${done?"disabled":""}><span class="key">${"ABCDEF"[k]}</span><span class="tx ${q.mono?"mono":""}">${esc(q.opts[oi])}${azO(q.opts[oi])}</span></button>`;
     }).join("")}</div>`;
   }
   if(done){
@@ -512,7 +518,7 @@ function rvItem(x, i){
   const show = a => !answered(a) ? "— boş —" : q.t==="gap" ? a : q.t==="multi" ? a.map(k=>q.opts[k]).join(" · ") : q.opts[a];
   const right = q.t==="gap" ? q.ans[0] : q.t==="multi" ? q.ans.map(k=>q.opts[k]).join(" · ") : q.opts[q.ans];
   return `<details class="rv" ${!x.ok && rvFilter!=="all" ? "" : ""}><summary><span class="dot ${x.ok?"":answered(x.a)?"w":"u"}"></span><span class="ell">${i+1}. ${q.code ? `<code>${esc(q.code.split("\n")[0])}${q.code.includes("\n")?" …":""}</code>` : esc(q.text)}</span><span class="mute" style="font-size:13px;white-space:nowrap">${SECN[q.s].split(" ")[0]}${x.fl?" · ⚑":""}</span></summary>
-    <div class="bd">${q.code?`<pre class="code">${hl(q.code)}</pre>`:""}
+    <div class="bd"><p style="margin:0 0 4px;font-weight:500">${esc(q.text)}</p>${azT(q.text)}${q.code?`<pre class="code">${hl(q.code)}</pre>`:""}
       <p style="margin:0 0 6px"><span class="mute">Sənin cavabın:</span> <span class="${q.mono||q.t==="gap"?"mono":""}" style="white-space:pre-wrap;color:var(--${x.ok?"ok":"bad"});font-weight:600">${esc(show(x.a))}</span></p>
       ${x.ok?"":`<p style="margin:0 0 6px"><span class="mute">Düzgün cavab:</span> <span class="${q.mono||q.t==="gap"?"mono":""}" style="white-space:pre-wrap;color:var(--ok);font-weight:600">${esc(right)}</span></p>`}
       <p style="margin:8px 0 0">${esc(q.exp)}</p></div></details>`;

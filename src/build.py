@@ -2,7 +2,8 @@ import json, re
 q = open("questions.json").read()
 L = open("lessons.json").read()
 P = json.load(open("plan_data.json"))  # 31-day plan: difficulty, topic, tip, sample code, task, sample output
-t = (open("template.html").read().replace("__QUESTIONS__", q).replace("__LESSONS__", L)
+import tr
+t = (open("template.html").read().replace("__TRT__", json.dumps(tr.TEXT, ensure_ascii=False)).replace("__TRO__", json.dumps(tr.OPT, ensure_ascii=False)).replace("__QUESTIONS__", q).replace("__LESSONS__", L)
      .replace("__PLAN__", json.dumps(P, ensure_ascii=False)))
 open("PCEP Sinaq.html", "w").write(t)
 head, rest = t.split("<style>", 1)
